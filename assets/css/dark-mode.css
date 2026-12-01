@@ -1,0 +1,86 @@
+/* Dark theme overrides for the shared design tokens. */
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg: #18211D;
+    --surface: #25332C;
+    --surface-2: #2D3B33;
+    --surface-3: #35443B;
+    --surface-hover: #33473C;
+
+    --text: #F2F6F3;
+    --text-soft: #D8E4DC;
+    --muted: var(--secondary);
+    --muted-quiet: #9EAEA4;
+    --border: #3A4A40;
+    --border-strong: #526359;
+
+    --primary: #A8D8B9;
+    --primary-dark: #DDF5E9;
+    --primary-light: #31483A;
+    --primary-action: #5A9B7D;
+    --primary-action-hover: #72AE8F;
+    --on-primary: #14251C;
+    --on-primary-subtle: rgba(20, 37, 28, 0.12);
+    --on-primary-muted: rgba(20, 37, 28, 0.2);
+    --on-primary-text: rgba(20, 37, 28, 0.88);
+    --secondary: #B9C9BF;
+    --secondary-soft: #2D3B33;
+    --accent: #B8D98A;
+    --accent-soft: #39452C;
+    --lime-accent: #C4E86B;
+
+    --focus: #A8D8B9;
+    --focus-ring: rgba(168, 216, 185, 0.3);
+
+    --success: #A8D8B9;
+    --success-action: #5A9B7D;
+    --success-action-hover: #72AE8F;
+    --success-bg: #263D30;
+    --success-border: #456B54;
+    --success-text: #C4E8D0;
+
+    --danger: #F09AA2;
+    --danger-action: #A94956;
+    --danger-action-hover: #B2515D;
+    --danger-action-text: #FFFFFF;
+    --danger-bg: #40272C;
+    --danger-border: #70444B;
+    --danger-text: #F4BCC1;
+
+    --warning: #E4C27D;
+    --warning-bg: #3A3325;
+    --warning-border: #665735;
+    --warning-text: #F0D8A1;
+
+    --info: #9ABAC8;
+    --info-bg: #293A42;
+    --info-border: #4B6470;
+    --info-text: #C6DCE5;
+
+    --neutral-bg: #303B34;
+    --neutral-border: #4B5A50;
+    --neutral-text: #D8E4DC;
+
+    --tone-1: #A8D8B9;
+    --tone-2: #B9C9BF;
+    --tone-3: #C4E86B;
+    --tone-4: #81C3A0;
+    --tone-5: #9ABAC8;
+    --tone-6: #D6C199;
+
+    --sidebar-bg: #1D2A23;
+    --sidebar-text: #F2F6F3;
+    --sidebar-muted: #C9D8CF;
+    --sidebar-subtle: #A5B8AC;
+    --sidebar-accent: #A8D8B9;
+    --sidebar-indicator: #C4E86B;
+    --sidebar-hover: #25372C;
+    --sidebar-active: #2E4537;
+    --overlay: rgba(5, 12, 8, 0.68);
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.22);
+    --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.28);
+    --shadow-lg: 0 18px 36px rgba(0, 0, 0, 0.38);
+}

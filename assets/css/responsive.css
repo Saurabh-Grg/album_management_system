@@ -1,0 +1,101 @@
+/* Responsive layouts and reduced-motion preferences */
+
+@media (max-width: 1100px) {
+    .dashboard-split { grid-template-columns: 1fr; }
+    .topbar-date { display: none; }
+    .filter-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .reports-grid,
+    .reports-artists-summary,
+    .reports-artists-summary + .filter-card .filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sales-report-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sales-search-field { grid-column: span 2; }
+    .activity-log-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1000px) {
+    .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .preferences-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+    .hero-eq { display: none; }
+    .rank-row { grid-template-columns: 30px minmax(0, 1fr) 70px; gap: 8px 12px; }
+    .rank-row .bar-track { grid-column: 2 / -1; grid-row: 2; }
+}
+
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.is-open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+    .main-wrapper { margin-left: 0; }
+    .sidebar-toggle { display: inline-grid; }
+    .topbar { padding: 0 16px; }
+    .topbar-search { display: none; }
+    .main-content { padding: 20px 16px 32px; }
+    .site-footer { padding: 18px 16px; }
+    .footer-inner { justify-content: center; text-align: center; }
+    .hero { padding: 26px 22px; }
+}
+
+@media (max-width: 700px) {
+    .sales-summary-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .sales-report-card { padding: 15px; }
+    .sales-report-filters,
+    .activity-log-filters { grid-template-columns: 1fr; }
+    .sales-search-field { grid-column: auto; }
+    .sales-filter-actions { flex-wrap: wrap; }
+    .sales-pagination { align-items: flex-start; flex-direction: column; }
+    .details-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 650px) {
+    .settings-grid,
+    .theme-options { grid-template-columns: 1fr; }
+    .settings-card { min-height: auto; }
+    .preference-card,
+    .preference-info-card { padding: 18px; }
+}
+
+@media (max-width: 600px) {
+    .page-head,
+    .page-heading { align-items: flex-start; flex-direction: column; }
+    th,
+    td { padding: 11px 12px; }
+    .topbar-profile-name { display: none; }
+    .topbar-profile { padding: 4px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat-card { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; }
+    .stat-card-value { font-size: 1.45rem; }
+    .dashboard-tables,
+    .reports-grid,
+    .reports-summary-grid,
+    .reports-artists-summary,
+    .filter-form,
+    .reports-artists-summary + .filter-card .filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .toolbar .btn { flex: 1 1 auto; }
+    .form-actions .btn { flex: 1 1 140px; }
+    .results-bar { align-items: flex-start; flex-direction: column; }
+    .table-actions { justify-content: flex-start; }
+    .page-actions { width: 100%; flex-wrap: wrap; }
+}
+
+@media (max-width: 380px) {
+    .stats-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}

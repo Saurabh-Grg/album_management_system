@@ -1,4 +1,3 @@
-
 <?php
 /**
  * User Management - Edit user form.

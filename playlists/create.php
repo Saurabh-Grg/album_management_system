@@ -6,7 +6,7 @@ require_once __DIR__ . '/../includes/flash.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/errors.php';
 
-requireLogin();
+requireRole('admin');
 $pdo = getPDO();
 
 try {

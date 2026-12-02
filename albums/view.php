@@ -1,9 +1,11 @@
-
 <?php
 /**
  * Album Details Page
  * Displays album information, summary statistics and tracks.
  */
+
+require_once __DIR__ . '/../includes/permissions.php';
+requirePermission('albums.view');
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
@@ -75,6 +77,17 @@ try {
     $stmt->execute(['album_id' => $albumId]);
 
     $tracks = $stmt->fetchAll();
+
+    $invoiceHistoryQuery = $pdo->prepare("
+        SELECT 1
+        FROM tracks
+        INNER JOIN invoice_items
+            ON invoice_items.TrackId = tracks.TrackId
+        WHERE tracks.AlbumId = :album_id
+        LIMIT 1
+    ");
+    $invoiceHistoryQuery->execute(['album_id' => $albumId]);
+    $hasInvoiceHistory = $invoiceHistoryQuery->fetchColumn() !== false;
 
 } catch (PDOException $e) {
     error_log('Album view error: ' . $e->getMessage());
@@ -163,40 +176,54 @@ require_once __DIR__ . '/../includes/layouts/navbar.php';
         </div>
 
         <div class="album-detail-actions">
-            <a
-                href="<?= e(url('albums/edit.php?id=' . (int) $album['AlbumId'])) ?>"
-                class="btn btn-outline btn-sm"
-            >
-                <?= ui_icon('edit', 16) ?>
-                Edit Album
-            </a>
-
-            <form
-                action="<?= e(url('albums/delete.php')) ?>"
-                method="POST"
-                class="album-delete-form"
-                data-confirm="Are you sure you want to delete this album and its tracks? This action cannot be undone."
-            >
-                <?= csrfField() ?>
-
-                <input
-                    type="hidden"
-                    name="album_id"
-                    value="<?= (int) $album['AlbumId'] ?>"
+            <?php if (userCan('albums.update')): ?>
+                <a
+                    href="<?= e(url('albums/edit.php?id=' . (int) $album['AlbumId'])) ?>"
+                    class="btn btn-outline btn-sm"
                 >
+                    <?= ui_icon('edit', 16) ?>
+                    Edit Album
+                </a>
+            <?php endif; ?>
 
-                <button type="submit" class="btn btn-danger btn-sm">
-                    <?= ui_icon('trash', 16) ?>
-                    Delete Album
-                </button>
+            <?php if (userCan('albums.delete') && !$hasInvoiceHistory): ?>
+                <form
+                    action="<?= e(url('albums/delete.php')) ?>"
+                    method="POST"
+                    class="album-delete-form"
+                    data-confirm
+                    data-confirm-entity="album"
+                    data-confirm-name="<?= e($album['Title']) ?>"
+                    data-confirm-message="Its tracks and playlist links will also be deleted."
+                >
+                    <?= csrfField() ?>
 
-            </form>
+                    <input
+                        type="hidden"
+                        name="album_id"
+                        value="<?= (int) $album['AlbumId'] ?>"
+                    >
+
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <?= ui_icon('trash', 16) ?>
+                        Delete Album
+                    </button>
+                </form>
+            <?php endif; ?>
 
             <a href="<?= e(url('albums/index.php')) ?>" class="btn btn-outline">
                 Back to Albums
             </a>
         </div>
     </section>
+
+    <?php if ($hasInvoiceHistory): ?>
+        <div class="alert alert-warning" role="status">
+            <strong>Deletion unavailable.</strong>
+            This album cannot be deleted because one or more of its tracks are
+            referenced by invoice items. Purchase records must be preserved.
+        </div>
+    <?php endif; ?>
 
     <section class="card album-track-card" aria-labelledby="album-tracks-title">
         <div class="album-track-card-header">

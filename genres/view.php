@@ -74,7 +74,10 @@ require_once __DIR__ . '/../includes/layouts/navbar.php';
             <div class="card-header"><div><h2>Delete genre</h2><p>A genre in use by tracks cannot be deleted.</p></div></div>
             <div class="card-body">
                 <form action="<?= e(url('genres/delete.php')) ?>" method="POST"
-                      data-confirm="Delete this genre? This is only allowed when no tracks use it.">
+                      data-confirm
+                      data-confirm-entity="genre"
+                      data-confirm-name="<?= e($genre['Name']) ?>"
+                      data-confirm-message="A genre can only be deleted when no tracks use it.">
                     <?= csrfField() ?>
                     <input type="hidden" name="genre_id" value="<?= (int) $genre['GenreId'] ?>">
                     <button type="submit" class="btn btn-danger">Delete Genre</button>

@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__ . '/../includes/permissions.php';
+requirePermission('albums.create');
+
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/validation.php';
@@ -17,14 +20,18 @@ requireValidCsrfToken();
 
 $pdo = getPDO();
 
-// Collect and sanitise submitted values.
-$title = trim($_POST['title'] ?? '');
+// Collect and safely retrieve submitted values.
+$titleInput = requestString($_POST['title'] ?? null);
+$title = $titleInput ?? '';
 
-$artistMode = $_POST['artist_mode'] ?? '';
+$artistModeInput = requestString($_POST['artist_mode'] ?? null);
+$artistMode = $artistModeInput ?? '';
 
-$artistId = $_POST['artist_id'] ?? '';
+$artistIdInput = requestString($_POST['artist_id'] ?? null);
+$artistId = $artistIdInput ?? '';
 
-$newArtistName = trim($_POST['new_artist_name'] ?? '');
+$newArtistInput = requestString($_POST['new_artist_name'] ?? null);
+$newArtistName = $newArtistInput ?? '';
 
 $tracks = $_POST['tracks'] ?? [];
 
@@ -34,7 +41,7 @@ $errors = [];
 // 1. Validate album information
 // --------------------------------------------------
 
-if (!isRequired($title)) {
+if ($titleInput === null || !isRequired($title)) {
 
     $errors[] = 'Album title is required.';
 
@@ -48,9 +55,13 @@ if (!isRequired($title)) {
 // 2. Validate artist information
 // --------------------------------------------------
 
-if ($artistMode === 'existing') {
+if ($artistModeInput === null) {
 
-    if (!isPositiveInteger($artistId)) {
+    $errors[] = 'Please choose an artist option.';
+
+} elseif ($artistMode === 'existing') {
+
+    if ($artistIdInput === null || !isPositiveInteger($artistId)) {
 
         $errors[] = 'Please select a valid artist.';
 
@@ -67,12 +78,11 @@ if ($artistMode === 'existing') {
         if ((int) $statement->fetchColumn() === 0) {
             $errors[] = 'The selected artist does not exist.';
         }
-
     }
 
 } elseif ($artistMode === 'new') {
 
-    if (!isRequired($newArtistName)) {
+    if ($newArtistInput === null || !isRequired($newArtistName)) {
 
         $errors[] = 'New artist name is required.';
 
@@ -92,6 +102,8 @@ if ($artistMode === 'existing') {
 // 3. Validate track information
 // --------------------------------------------------
 
+$normalisedTracks = [];
+
 if (!is_array($tracks) || count($tracks) === 0) {
 
     $errors[] = 'Please add at least one track.';
@@ -102,7 +114,7 @@ if (!is_array($tracks) || count($tracks) === 0) {
 
 } else {
 
-    // Re-number the tracks (1, 2, 3...) so error messages match what the user sees.
+    // Re-number tracks so error messages match the form.
     $tracks = array_values($tracks);
 
     // Retrieve valid genre IDs.
@@ -124,47 +136,65 @@ if (!is_array($tracks) || count($tracks) === 0) {
             continue;
         }
 
-        $name = trim($track['name'] ?? '');
+        // Safely retrieve each track field.
+        $nameInput = $readString($track['name'] ?? null);
+        $composerInput = $readString($track['composer'] ?? null);
+        $genreInput = $readString($track['genre_id'] ?? null);
+        $mediaTypeInput = $readString($track['media_type_id'] ?? null);
+        $millisecondsInput = $readString($track['milliseconds'] ?? null);
+        $bytesInput = $readString($track['bytes'] ?? null);
+        $unitPriceInput = $readString($track['unit_price'] ?? null);
 
-        $composer = trim($track['composer'] ?? '');
+        // Store only normalised string values.
+        $normalisedTrack = [
+            'name' => $nameInput ?? '',
+            'composer' => $composerInput ?? '',
+            'genre_id' => $genreInput ?? '',
+            'media_type_id' => $mediaTypeInput ?? '',
+            'milliseconds' => $millisecondsInput ?? '',
+            'bytes' => $bytesInput ?? '',
+            'unit_price' => $unitPriceInput ?? ''
+        ];
 
-        $genreId = $track['genre_id'] ?? '';
-
-        $mediaTypeId = $track['media_type_id'] ?? '';
-
-        $milliseconds = $track['milliseconds'] ?? '';
-
-        $bytes = $track['bytes'] ?? '';
-
-        $unitPrice = $track['unit_price'] ?? '';
+        $normalisedTracks[] = $normalisedTrack;
 
         // Track name.
-        if (!isRequired($name)) {
+        if ($nameInput === null || !isRequired($nameInput)) {
 
             $errors[] = "Track {$trackNumber}: Name is required.";
 
-        } elseif (!isWithinMaxLength($name, 123)) {
+        } elseif (!isWithinMaxLength($nameInput, 123)) {
 
             $errors[] = "Track {$trackNumber}: Name cannot exceed 123 characters.";
 
         }
 
         // Composer.
-        if (!isWithinMaxLength($composer, 188)) {
+        if ($composerInput === null) {
+
+            $errors[] = "Track {$trackNumber}: Composer contains invalid data.";
+
+        } elseif (!isWithinMaxLength($composerInput, 188)) {
 
             $errors[] = "Track {$trackNumber}: Composer cannot exceed 188 characters.";
 
         }
 
         // Genre.
-        if (!isValidSelection($genreId, $validGenreIds)) {
+        if (
+            $genreInput === null ||
+            !isValidSelection($genreInput, $validGenreIds)
+        ) {
 
             $errors[] = "Track {$trackNumber}: Please select a valid genre.";
 
         }
 
         // Media type.
-        if (!isValidSelection($mediaTypeId, $validMediaTypeIds)) {
+        if (
+            $mediaTypeInput === null ||
+            !isValidSelection($mediaTypeInput, $validMediaTypeIds)
+        ) {
 
             $errors[] = "Track {$trackNumber}: Please select a valid media type.";
 
@@ -172,8 +202,9 @@ if (!is_array($tracks) || count($tracks) === 0) {
 
         // Duration.
         if (
-            !isPositiveInteger($milliseconds) ||
-            (int) $milliseconds > 2147483647
+            $millisecondsInput === null ||
+            !isPositiveInteger($millisecondsInput) ||
+            (int) $millisecondsInput > 2147483647
         ) {
 
             $errors[] = "Track {$trackNumber}: Enter a valid duration in milliseconds.";
@@ -182,10 +213,13 @@ if (!is_array($tracks) || count($tracks) === 0) {
 
         // File size is optional.
         if (
-            $bytes !== '' &&
+            $bytesInput === null ||
             (
-                !isPositiveInteger($bytes) ||
-                (float) $bytes > PHP_INT_MAX
+                $bytesInput !== '' &&
+                (
+                    !isPositiveInteger($bytesInput) ||
+                    (float) $bytesInput > PHP_INT_MAX
+                )
             )
         ) {
 
@@ -194,28 +228,30 @@ if (!is_array($tracks) || count($tracks) === 0) {
         }
 
         // Unit price.
-        if (!isValidPrice((string) $unitPrice)) {
+        if (
+            $unitPriceInput === null ||
+            !isValidPrice($unitPriceInput)
+        ) {
 
             $errors[] = "Track {$trackNumber}: Enter a valid price between £0.00 and £9.99.";
 
         }
-
     }
-
 }
 
+// Use normalised tracks from this point onwards.
+$tracks = $normalisedTracks;
+
 // --------------------------------------------------
-// 4. Validation failed: go back to the form with the
-//    errors shown and the submitted values refilled
+// 4. Validation failed: refill the form
 // --------------------------------------------------
 
-// Submitted values to refill the form with (only used on failure).
 $oldInput = [
-    'title'           => $title,
-    'artist_mode'     => $artistMode,
-    'artist_id'       => is_scalar($artistId) ? (string) $artistId : '',
+    'title' => $title,
+    'artist_mode' => $artistMode,
+    'artist_id' => $artistId,
     'new_artist_name' => $newArtistName,
-    'tracks'          => flash_clean_tracks($tracks, [
+    'tracks' => flash_clean_tracks($tracks, [
         'name',
         'composer',
         'genre_id',
@@ -242,10 +278,7 @@ try {
 
     $pdo->beginTransaction();
 
-    // ----------------------------------------------
     // Create a new artist if requested.
-    // ----------------------------------------------
-
     if ($artistMode === 'new') {
 
         $artistId = withNextId(
@@ -266,20 +299,15 @@ try {
                 ]);
 
                 return $nextId;
-
             }
         );
 
     } else {
 
         $artistId = (int) $artistId;
-
     }
 
-    // ----------------------------------------------
     // Create the album.
-    // ----------------------------------------------
-
     $albumId = withNextId(
         $pdo,
         'albums',
@@ -299,14 +327,10 @@ try {
             ]);
 
             return $nextId;
-
         }
     );
 
-    // ----------------------------------------------
     // Insert all submitted tracks.
-    // ----------------------------------------------
-
     foreach ($tracks as $track) {
 
         withNextId(
@@ -345,7 +369,7 @@ try {
 
                     'track_id' => $nextId,
 
-                    'name' => trim($track['name']),
+                    'name' => $track['name'],
 
                     'album_id' => $albumId,
 
@@ -353,61 +377,61 @@ try {
 
                     'genre_id' => (int) $track['genre_id'],
 
-                    'composer' => trim($track['composer'] ?? '') ?: null,
+                    'composer' => $track['composer'] !== ''
+                        ? $track['composer']
+                        : null,
 
                     'milliseconds' => (int) $track['milliseconds'],
 
-                    'bytes' => ($track['bytes'] ?? '') !== ''
+                    'bytes' => $track['bytes'] !== ''
                         ? (int) $track['bytes']
                         : null,
 
                     'unit_price' => $track['unit_price']
-
                 ]);
 
                 return $nextId;
-
             }
         );
-
     }
 
-    // All operations succeeded.
-$pdo->commit();
+    // All database operations succeeded.
+    $pdo->commit();
 
-// Record album creation.
-logActivity(
-    'create',
-    'Created album: ' . $title . ' (ID: ' . $albumId . ')',
-    'album',
-    $albumId
-);
-
-// Record artist creation if a new artist was added.
-if ($artistMode === 'new') {
+    // Record album creation.
     logActivity(
         'create',
-        'Created artist: ' . $newArtistName . ' (ID: ' . $artistId . ')',
-        'artist',
-        $artistId
+        'Created album: ' . $title . ' (ID: ' . $albumId . ')',
+        'album',
+        $albumId
     );
-}
 
-flash_add('success', 'Album "' . $title . '" was created successfully.');
+    // Record artist creation if a new artist was added.
+    if ($artistMode === 'new') {
+        logActivity(
+            'create',
+            'Created artist: ' . $newArtistName . ' (ID: ' . $artistId . ')',
+            'artist',
+            $artistId
+        );
+    }
+
+    flash_add('success', 'Album "' . $title . '" was created successfully.');
+
     // Redirect to the newly created album.
     redirect('albums/view.php?id=' . $albumId);
     exit;
 
 } catch (Throwable $e) {
 
-    // Roll back any incomplete database operations.
+    // Roll back incomplete database operations.
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
 
     error_log('Album creation failed: ' . $e->getMessage());
 
-    // Send the user back to the form with their input intact.
+    // Return to the form with the submitted values.
     flash_errors(
         ['Unable to create the album. Please check the submitted information and try again.'],
         $oldInput
@@ -415,5 +439,4 @@ flash_add('success', 'Album "' . $title . '" was created successfully.');
 
     redirect('albums/create.php');
     exit;
-
 }

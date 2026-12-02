@@ -9,7 +9,7 @@ require_once __DIR__ . '/../includes/errors.php';
 require_once __DIR__ . '/../includes/layouts/icons.php';
 require_once __DIR__ . '/helpers.php';
 
-requireLogin();
+requireRole('admin');
 $employeeId = $_GET['id'] ?? '';
 if (!isPositiveInteger($employeeId)) {
     render_error_page(400, 'Invalid Employee', 'A valid employee ID is required.', 'employees/index.php', 'Back to Employees');

@@ -7,7 +7,7 @@ require_once __DIR__ . '/../includes/flash.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/errors.php';
 
-requireLogin();
+requireRole('admin');
 $playlistId = $_GET['id'] ?? '';
 if (!isPositiveInteger($playlistId)) {
     render_error_page(400, 'Invalid Playlist', 'The playlist ID in the address is not valid.', 'playlists/index.php', 'Back to Playlists');

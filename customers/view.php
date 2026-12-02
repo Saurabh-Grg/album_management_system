@@ -8,7 +8,7 @@ require_once __DIR__ . '/../includes/flash.php';
 require_once __DIR__ . '/../includes/layouts/icons.php';
 require_once __DIR__ . '/helpers.php';
 
-requireLogin();
+requireRole('admin');
 $customerId = $_GET['id'] ?? '';
 if (!isPositiveInteger($customerId)) {
     render_error_page(400, 'Invalid Customer', 'A valid customer ID is required.', 'customers/index.php', 'Back to Customers');
@@ -46,7 +46,11 @@ require_once __DIR__ . '/../includes/layouts/navbar.php';
         </div>
         <div class="page-actions">
             <a href="<?= e(url('customers/edit.php?id=' . (int) $customer['CustomerId'])) ?>" class="btn btn-outline"><?= ui_icon('edit', 16) ?> Edit</a>
-            <form action="<?= e(url('customers/delete.php')) ?>" method="POST" data-confirm="Delete this customer? Customers with invoice history cannot be deleted.">
+            <form action="<?= e(url('customers/delete.php')) ?>" method="POST"
+                  data-confirm
+                  data-confirm-entity="customer"
+                  data-confirm-name="<?= e(trim(($customer['FirstName'] ?? '') . ' ' . ($customer['LastName'] ?? '')) ?: 'Customer #' . (int) $customer['CustomerId']) ?>"
+                  data-confirm-message="Customers with invoice history cannot be deleted.">
                 <?= csrfField() ?>
                 <input type="hidden" name="customer_id" value="<?= (int) $customer['CustomerId'] ?>">
                 <button type="submit" class="btn btn-danger"><?= ui_icon('trash', 16) ?> Delete</button>

@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Chinook Management System

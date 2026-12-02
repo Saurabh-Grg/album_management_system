@@ -1,4 +1,3 @@
-
 <?php
 
 /**
@@ -60,7 +59,10 @@ $permissions = [
         'media_types.view',
 
         // Reports
-        'reports.view'
+        'reports.view',
+
+        // Personal settings
+        'settings.view'
 
     ]
 
@@ -124,12 +126,6 @@ function requirePermission(string $permission): void
     requireLogin();
 
     if (!userCan($permission)) {
-
-        http_response_code(403);
-
-        exit(
-            'Access denied. You do not have permission '
-            . 'to perform this action.'
-        );
+        render_access_denied_page();
     }
 }

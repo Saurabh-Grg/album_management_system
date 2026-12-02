@@ -8,13 +8,13 @@ require_once __DIR__ . '/../includes/components/pagination.php';
 require_once __DIR__ . '/../includes/components/empty-state.php';
 require_once __DIR__ . '/../includes/flash.php';
 
-requireLogin();
+requireRole('admin');
 $pdo = getPDO();
 
 $recordsPerPage = 10;
 $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
 $page = $page && $page > 0 ? $page : 1;
-$search = trim((string) ($_GET['search'] ?? ''));
+$search = requestString($_GET['search'] ?? null) ?? '';
 $sortColumns = [
     'id' => 'e.EmployeeId',
     'name' => 'e.LastName',

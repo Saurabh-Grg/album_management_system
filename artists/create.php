@@ -1,5 +1,7 @@
-
 <?php
+require_once __DIR__ . '/../includes/permissions.php';
+requirePermission('artists.create');
+
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/security.php';

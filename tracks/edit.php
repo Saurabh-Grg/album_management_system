@@ -1,5 +1,7 @@
-
 <?php
+
+require_once __DIR__ . '/../includes/permissions.php';
+requirePermission('tracks.update');
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';

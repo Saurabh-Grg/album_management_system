@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Shared application navigation bar.
@@ -14,7 +13,9 @@ $navbarTitle = $pageTitle ?? 'Dashboard';
 // Get the currently logged-in user.
 $navbarCurrentUser = currentUser();
 
-$navbarUser = $navbarCurrentUser['name'] ?? 'Administrator';
+$navbarUser = is_string($navbarCurrentUser['name'] ?? null)
+    ? $navbarCurrentUser['name']
+    : 'Account';
 
 // Generate user initials for the avatar.
 $navbarInitials = 'A';
@@ -72,7 +73,7 @@ if (is_string($navbarUser) && trim($navbarUser) !== '') {
                     name="q"
                     placeholder="Search albums, artists, tracks..."
                     aria-label="Search the system"
-                    value="<?= e($_GET['q'] ?? '') ?>"
+                    value="<?= e(requestString($_GET['q'] ?? null) ?? '') ?>"
                 >
             </form>
 

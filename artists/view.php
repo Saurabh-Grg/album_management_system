@@ -1,5 +1,7 @@
-
 <?php
+require_once __DIR__ . '/../includes/permissions.php';
+requirePermission('artists.view');
+
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/validation.php';
@@ -89,30 +91,37 @@ require_once __DIR__ . '/../includes/layouts/navbar.php';
         </div>
 
         <div class="page-actions">
-            <a href="<?= e(url('artists/edit.php?id=' . (int) $artist['ArtistId'])) ?>"
-               class="btn btn-outline">
-                <?= ui_icon('edit', 16) ?>
-                Edit Artist
-            </a>
+            <?php if (userCan('artists.update')): ?>
+                <a href="<?= e(url('artists/edit.php?id=' . (int) $artist['ArtistId'])) ?>"
+                   class="btn btn-outline">
+                    <?= ui_icon('edit', 16) ?>
+                    Edit Artist
+                </a>
+            <?php endif; ?>
 
-            <form
-                action="<?= e(url('artists/delete.php')) ?>"
-                method="POST"
-                onsubmit="return confirm('Are you sure you want to delete this artist? This action cannot be undone.');"
-            >
-                <?= csrfField() ?>
-
-                <input
-                    type="hidden"
-                    name="artist_id"
-                    value="<?= e($artist['ArtistId']) ?>"
+            <?php if (userCan('artists.delete')): ?>
+                <form
+                    action="<?= e(url('artists/delete.php')) ?>"
+                    method="POST"
+                    data-confirm
+                    data-confirm-entity="artist"
+                    data-confirm-name="<?= e($artist['Name']) ?>"
+                    data-confirm-message="An artist can only be deleted when no albums are linked to them."
                 >
+                    <?= csrfField() ?>
 
-                <button type="submit" class="btn btn-danger">
-                    <?= ui_icon('trash', 16) ?>
-                    Delete Artist
-                </button>
-            </form>
+                    <input
+                        type="hidden"
+                        name="artist_id"
+                        value="<?= e($artist['ArtistId']) ?>"
+                    >
+
+                    <button type="submit" class="btn btn-danger">
+                        <?= ui_icon('trash', 16) ?>
+                        Delete Artist
+                    </button>
+                </form>
+            <?php endif; ?>
 
             <a href="<?= e(url('artists/index.php')) ?>" class="btn btn-outline">
                 Back to Artists

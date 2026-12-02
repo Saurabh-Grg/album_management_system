@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__ . '/../includes/permissions.php';
+requirePermission('albums.update');
+
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/validation.php';
@@ -103,8 +106,8 @@ try {
 
 $old = flash_old();
 
-$titleValue    = array_key_exists('title', $old) ? (string) $old['title'] : (string) $album['Title'];
-$artistValue   = array_key_exists('artist_id', $old) ? (string) $old['artist_id'] : (string) $album['ArtistId'];
+$titleValue = requestString($old['title'] ?? null) ?? (string) $album['Title'];
+$artistValue = requestString($old['artist_id'] ?? null) ?? (string) $album['ArtistId'];
 
 // Submitted tracks, keyed by track ID.
 $oldTracksById = [];

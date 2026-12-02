@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__ . '/../includes/permissions.php';
+requirePermission('albums.delete');
+
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/validation.php';
@@ -30,8 +33,9 @@ try {
     $pdo->beginTransaction();
 
     // Check that the album exists and lock its row.
+    // Retrieve the ArtistId as well so we can check for an orphan artist later.
     $albumQuery = $pdo->prepare(
-        'SELECT AlbumId, Title
+        'SELECT AlbumId, Title, ArtistId
          FROM albums
          WHERE AlbumId = :album_id
          FOR UPDATE'
@@ -48,6 +52,9 @@ try {
 
         render_error_page(404, 'Album Not Found', 'The requested album could not be found.');
     }
+
+    // Store the artist ID before deleting the album.
+    $artistId = (int) $album['ArtistId'];
 
     // Lock the tracks belonging to this album.
     $trackQuery = $pdo->prepare(
@@ -114,7 +121,7 @@ try {
         'album_id' => $albumId
     ]);
 
-    // Finally, delete the album.
+    // Delete the album.
     $albumDelete = $pdo->prepare(
         'DELETE FROM albums
          WHERE AlbumId = :album_id'
@@ -124,18 +131,34 @@ try {
         'album_id' => $albumId
     ]);
 
+    // Delete the artist only if they have no remaining albums.
+    $artistDelete = $pdo->prepare(
+        'DELETE FROM artists
+         WHERE ArtistId = :artist_id
+         AND NOT EXISTS (
+             SELECT 1
+             FROM albums
+             WHERE ArtistId = :remaining_album_artist_id
+         )'
+    );
+
+    $artistDelete->execute([
+        'artist_id' => $artistId,
+        'remaining_album_artist_id' => $artistId
+    ]);
+
     // Commit all deletion operations.
-$pdo->commit();
+    $pdo->commit();
 
-// Record album deletion.
-logActivity(
-    'delete',
-    'Deleted album: ' . $album['Title'] . ' (ID: ' . $albumId . ')',
-    'album',
-    $albumId
-);
+    // Record album deletion.
+    logActivity(
+        'delete',
+        'Deleted album: ' . $album['Title'] . ' (ID: ' . $albumId . ')',
+        'album',
+        $albumId
+    );
 
-flash_add('success', 'Album "' . $album['Title'] . '" and its tracks were deleted.');
+    flash_add('success', 'Album "' . $album['Title'] . '" and its tracks were deleted.');
 
     // Return to the album list.
     redirect('albums/index.php');

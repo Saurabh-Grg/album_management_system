@@ -74,7 +74,10 @@ require_once __DIR__ . '/../includes/layouts/navbar.php';
             <div class="card-header"><div><h2>Delete media type</h2><p>A media type in use by tracks cannot be deleted.</p></div></div>
             <div class="card-body">
                 <form action="<?= e(url('media-types/delete.php')) ?>" method="POST"
-                      data-confirm="Delete this media type? This is only allowed when no tracks use it.">
+                      data-confirm
+                      data-confirm-entity="media type"
+                      data-confirm-name="<?= e($mediaType['Name']) ?>"
+                      data-confirm-message="A media type can only be deleted when no tracks use it.">
                     <?= csrfField() ?>
                     <input type="hidden" name="media_type_id" value="<?= (int) $mediaType['MediaTypeId'] ?>">
                     <button type="submit" class="btn btn-danger">Delete Media Type</button>

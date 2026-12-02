@@ -1,4 +1,3 @@
-
 <?php
 /**
  * User Management - List users.
@@ -304,7 +303,10 @@ require_once __DIR__ . '/../includes/layouts/navbar.php';
                                             <form
                                                 method="POST"
                                                 action="<?= e(url('users/delete.php')) ?>"
-                                                onsubmit="return confirm('Are you sure you want to delete this user?');"
+                                                data-confirm
+                                                data-confirm-entity="user"
+                                                data-confirm-name="<?= e($user['name']) ?>"
+                                                data-confirm-message="This account will lose access immediately. The active account and last active administrator cannot be deleted."
                                             >
                                                 <?= csrfField() ?>
 

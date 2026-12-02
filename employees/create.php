@@ -7,7 +7,7 @@ require_once __DIR__ . '/../includes/flash.php';
 require_once __DIR__ . '/../includes/layouts/icons.php';
 require_once __DIR__ . '/helpers.php';
 
-requireLogin();
+requireRole('admin');
 $pdo = getPDO();
 $managers = $pdo->query(
     'SELECT EmployeeId, FirstName, LastName FROM employees WHERE EmployeeId BETWEEN 1 AND 9 ORDER BY LastName, FirstName'

@@ -9,7 +9,7 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/errors.php';
 require_once __DIR__ . '/../includes/layouts/icons.php';
 
-requireLogin();
+requireRole('admin');
 $playlistId = $_GET['id'] ?? '';
 if (!isPositiveInteger($playlistId)) {
     render_error_page(400, 'Invalid Playlist', 'The playlist ID in the address is not valid.', 'playlists/index.php', 'Back to Playlists');
@@ -84,7 +84,10 @@ require_once __DIR__ . '/../includes/layouts/navbar.php';
             </a>
             <form action="<?= e(url('playlists/delete.php')) ?>" method="POST"
                   class="playlist-delete-form"
-                  data-confirm="Delete this playlist? Its track links will be removed, but the tracks will remain in the catalogue.">
+                  data-confirm
+                  data-confirm-entity="playlist"
+                  data-confirm-name="<?= e($playlist['Name']) ?>"
+                  data-confirm-message="Its track links will be removed, but the tracks will remain in the catalogue.">
                 <?= csrfField() ?>
                 <input type="hidden" name="playlist_id" value="<?= (int) $playlist['PlaylistId'] ?>">
                 <button type="submit" class="btn btn-danger btn-sm">

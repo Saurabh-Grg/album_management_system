@@ -9,7 +9,7 @@ require_once __DIR__ . '/../includes/errors.php';
 require_once __DIR__ . '/../includes/layouts/icons.php';
 require_once __DIR__ . '/helpers.php';
 
-requireLogin();
+requireRole('admin');
 $customerId = $_GET['id'] ?? '';
 if (!isPositiveInteger($customerId)) {
     render_error_page(400, 'Invalid Customer', 'A valid customer ID is required.', 'customers/index.php', 'Back to Customers');

@@ -5,12 +5,12 @@ require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/security.php';
 
-requireLogin();
+requireRole('admin');
 
 if (isPostRequest()) {
     requireValidCsrfToken();
 
-    $applicationName = trim((string) ($_POST['application_name'] ?? ''));
+    $applicationName = requestString($_POST['application_name'] ?? null) ?? '';
     $applicationName = mb_substr($applicationName, 0, 100);
 
     if ($applicationName !== '') {

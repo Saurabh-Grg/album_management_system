@@ -1,5 +1,7 @@
-
 <?php
+require_once __DIR__ . '/../includes/permissions.php';
+requirePermission('reports.view');
+
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/flash.php';

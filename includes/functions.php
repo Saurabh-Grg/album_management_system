@@ -1,4 +1,3 @@
-
 <?php
 
 /**
@@ -93,6 +92,17 @@ function redirect(string $path): never
 function isPostRequest(): bool
 {
     return $_SERVER['REQUEST_METHOD'] === 'POST';
+}
+
+/**
+ * Read a request value as a trimmed string without coercing arrays or objects.
+ *
+ * @param mixed $value
+ * @return string|null
+ */
+function requestString(mixed $value): ?string
+{
+    return is_string($value) ? trim($value) : null;
 }
 
 

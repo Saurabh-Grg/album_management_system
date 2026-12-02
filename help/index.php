@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Help and User Guide

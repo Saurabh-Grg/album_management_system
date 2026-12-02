@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Shared application footer.
@@ -25,6 +24,8 @@
 </div><!-- End main-wrapper -->
 
 </div><!-- End app-layout -->
+
+<?php require __DIR__ . '/../components/confirmation-modal.php'; ?>
 
 <script src="<?= e(url('assets/js/main.js')) ?>"></script>
 <script src="<?= e(url('assets/js/theme.js')) ?>"></script>

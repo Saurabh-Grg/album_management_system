@@ -6,7 +6,7 @@ require_once __DIR__ . '/../includes/validation.php';
 require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../includes/flash.php';
 
-requireLogin();
+requireRole('admin');
 if (!isPostRequest()) {
     http_response_code(405);
     header('Allow: POST');

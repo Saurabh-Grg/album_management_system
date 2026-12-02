@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Automatic database setup for Chinook Management System.

@@ -8,7 +8,7 @@ require_once __DIR__ . '/../includes/flash.php';
 require_once __DIR__ . '/../includes/errors.php';
 require_once __DIR__ . '/../includes/auth.php';
 
-requireLogin();
+requireRole('admin');
 if (!isPostRequest()) {
     render_error_page(405, 'Method Not Allowed', 'This page can only be reached by submitting the playlist form.', 'playlists/index.php', 'Back to Playlists');
 }

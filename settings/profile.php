@@ -11,8 +11,8 @@ $pdo = getAppPDO();
 
 if (isPostRequest()) {
     requireValidCsrfToken();
-    $name = trim((string) ($_POST['name'] ?? ''));
-    $email = strtolower(trim((string) ($_POST['email'] ?? '')));
+    $name = requestString($_POST['name'] ?? null) ?? '';
+    $email = strtolower(requestString($_POST['email'] ?? null) ?? '');
 
     if ($name === '' || mb_strlen($name) > 100) {
         $_SESSION['profile_error'] = 'Enter a valid name of no more than 100 characters.';

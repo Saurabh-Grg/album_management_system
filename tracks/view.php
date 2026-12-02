@@ -1,5 +1,7 @@
-
 <?php
+
+require_once __DIR__ . '/../includes/permissions.php';
+requirePermission('tracks.view');
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
@@ -102,19 +104,24 @@ require_once __DIR__ . '/../includes/layouts/navbar.php';
         </div>
 
         <div class="page-actions">
-            <a
-                href="<?= e(url('tracks/edit.php?id=' . $track['TrackId'])) ?>"
-                class="btn btn-outline"
-            >
-                <?= ui_icon('edit', 16) ?>
-                Edit Track
-            </a>
+            <?php if (userCan('tracks.update')): ?>
+                <a
+                    href="<?= e(url('tracks/edit.php?id=' . $track['TrackId'])) ?>"
+                    class="btn btn-outline"
+                >
+                    <?= ui_icon('edit', 16) ?>
+                    Edit Track
+                </a>
+            <?php endif; ?>
 
-            <?php if (!$hasInvoiceHistory): ?>
+            <?php if (userCan('tracks.delete') && !$hasInvoiceHistory): ?>
                 <form
                     action="<?= e(url('tracks/delete.php')) ?>"
                     method="POST"
-                    onsubmit="return confirm('Are you sure you want to delete this track?');"
+                    data-confirm
+                    data-confirm-entity="track"
+                    data-confirm-name="<?= e($track['Name']) ?>"
+                    data-confirm-message="Playlist links will also be removed. Tracks with invoice history cannot be deleted."
                 >
                     <?= csrfField() ?>
 

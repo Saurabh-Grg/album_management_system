@@ -159,14 +159,101 @@
         });
     }
 
-    // ---------- Confirmation dialogs ----------
-    // Usage: <form method="post" data-confirm="Delete this album?">
+    // ---------- Delete confirmation dialog ----------
+    var deleteDialog = document.getElementById('delete-confirm-dialog');
+    var deleteRecord = document.getElementById('delete-confirm-record');
+    var deleteDetails = document.getElementById('delete-confirm-details');
+    var deleteCancel = document.getElementById('delete-confirm-cancel');
+    var deleteAccept = document.getElementById('delete-confirm-accept');
+    var pendingDeleteForm = null;
+    var deleteDialogTrigger = null;
+
     document.addEventListener('submit', function (event) {
-        var message = event.target.getAttribute('data-confirm');
-        if (message && !window.confirm(message)) {
-            event.preventDefault();
+        var form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm')) {
+            return;
         }
+
+        if (form.dataset.confirmed === 'true') {
+            delete form.dataset.confirmed;
+            return;
+        }
+
+        event.preventDefault();
+
+        var entity = form.dataset.confirmEntity || 'record';
+        var name = form.dataset.confirmName || 'this record';
+        var message = form.dataset.confirmMessage || 'This action cannot be undone.';
+        var description = 'You are about to delete ' + entity + ' "' + name + '".';
+
+        if (!deleteDialog || typeof deleteDialog.showModal !== 'function') {
+            if (window.confirm(description + '\n\n' + message)) {
+                if (typeof form.requestSubmit === 'function') {
+                    if (event.submitter) {
+                        form.requestSubmit(event.submitter);
+                    } else {
+                        form.requestSubmit();
+                    }
+                } else {
+                    form.submit();
+                }
+            }
+            return;
+        }
+
+        pendingDeleteForm = form;
+        deleteDialogTrigger = event.submitter || document.activeElement;
+        deleteRecord.textContent = entity + ' "' + name + '"';
+        deleteDetails.textContent = message;
+        deleteDialog.showModal();
     });
+
+    if (deleteCancel && deleteDialog) {
+        deleteCancel.addEventListener('click', function () {
+            pendingDeleteForm = null;
+            deleteDialog.close();
+        });
+    }
+
+    if (deleteAccept && deleteDialog) {
+        deleteAccept.addEventListener('click', function () {
+            if (!pendingDeleteForm) {
+                deleteDialog.close();
+                return;
+            }
+
+            var form = pendingDeleteForm;
+            pendingDeleteForm = null;
+            form.dataset.confirmed = 'true';
+            deleteDialog.close();
+
+            if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+            } else {
+                form.submit();
+            }
+        });
+    }
+
+    if (deleteDialog) {
+        deleteDialog.addEventListener('click', function (event) {
+            if (event.target === deleteDialog) {
+                pendingDeleteForm = null;
+                deleteDialog.close();
+            }
+        });
+
+        deleteDialog.addEventListener('cancel', function () {
+            pendingDeleteForm = null;
+        });
+
+        deleteDialog.addEventListener('close', function () {
+            if (deleteDialogTrigger && typeof deleteDialogTrigger.focus === 'function') {
+                deleteDialogTrigger.focus();
+            }
+            deleteDialogTrigger = null;
+        });
+    }
 
     // ---------- Auto-dismiss alerts ----------
     // Usage: <div class="alert alert-success" data-autodismiss>

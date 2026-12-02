@@ -1,5 +1,7 @@
-
 <?php
+require_once __DIR__ . '/../includes/permissions.php';
+requirePermission('tracks.view');
+
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/flash.php';
@@ -26,7 +28,7 @@ if (!$page || $page < 1) {
 // 2. Search
 // --------------------------------------------------
 
-$search = trim($_GET['search'] ?? '');
+$search = requestString($_GET['search'] ?? null) ?? '';
 
 // --------------------------------------------------
 // 3. Filters
@@ -53,13 +55,13 @@ $allowedSortColumns = [
     'artist' => 'ar.Name'
 ];
 
-$sort = $_GET['sort'] ?? 'id';
+$sort = requestString($_GET['sort'] ?? null) ?? 'id';
 
 if (!array_key_exists($sort, $allowedSortColumns)) {
     $sort = 'id';
 }
 
-$order = $_GET['order'] ?? 'asc';
+$order = requestString($_GET['order'] ?? null) ?? 'asc';
 
 if (!in_array($order, ['asc', 'desc'], true)) {
     $order = 'asc';

@@ -1,4 +1,3 @@
-
 <?php
 
 /**
@@ -10,6 +9,7 @@
 
 // Load application configuration and URL helpers.
 require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/errors.php';
 
 
 /*
@@ -162,9 +162,6 @@ function requireRole(string $role): void
     requireLogin();
 
     if (!hasRole($role)) {
-
-        http_response_code(403);
-
-        exit('Access denied. You do not have permission to access this page.');
+        render_access_denied_page();
     }
 }

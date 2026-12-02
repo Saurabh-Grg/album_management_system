@@ -7,9 +7,10 @@ require_once __DIR__ . '/../includes/components/search.php';
 require_once __DIR__ . '/../includes/components/pagination.php';
 require_once __DIR__ . '/../includes/components/empty-state.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/permissions.php';
 
 $pdo = getPDO();
-requireLogin();
+requirePermission('albums.view');
 
 // --------------------------------------------------
 // 1. Pagination settings
@@ -27,7 +28,7 @@ if (!$page || $page < 1) {
 // 2. Search and filter inputs
 // --------------------------------------------------
 
-$search = trim($_GET['search'] ?? '');
+$search = requestString($_GET['search'] ?? null) ?? '';
 
 $artistId = filter_input(INPUT_GET, 'artist_id', FILTER_VALIDATE_INT);
 
@@ -45,13 +46,13 @@ $allowedSortColumns = [
     'artist' => 'ar.Name'
 ];
 
-$sort = $_GET['sort'] ?? 'id';
+$sort = requestString($_GET['sort'] ?? null) ?? 'id';
 
 if (!array_key_exists($sort, $allowedSortColumns)) {
     $sort = 'id';
 }
 
-$order = $_GET['order'] ?? 'asc';
+$order = requestString($_GET['order'] ?? null) ?? 'asc';
 
 if (!in_array($order, ['asc', 'desc'], true)) {
     $order = 'asc';

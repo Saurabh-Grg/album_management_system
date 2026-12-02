@@ -9,7 +9,7 @@ require_once __DIR__ . '/../includes/errors.php';
 require_once __DIR__ . '/../includes/layouts/icons.php';
 require_once __DIR__ . '/helpers.php';
 
-requireLogin();
+requireRole('admin');
 $employeeId = $_GET['id'] ?? '';
 if (!isPositiveInteger($employeeId)) {
     render_error_page(400, 'Invalid Employee', 'A valid employee ID is required.', 'employees/index.php', 'Back to Employees');
@@ -49,7 +49,11 @@ require_once __DIR__ . '/../includes/layouts/navbar.php';
         </div>
         <div class="page-actions">
             <a href="<?= e(url('employees/edit.php?id=' . (int) $employee['EmployeeId'])) ?>" class="btn btn-outline"><?= ui_icon('edit', 16) ?> Edit</a>
-            <form action="<?= e(url('employees/delete.php')) ?>" method="POST" data-confirm="Delete this employee? Existing customer and employee reporting relationships must be reassigned first.">
+            <form action="<?= e(url('employees/delete.php')) ?>" method="POST"
+                  data-confirm
+                  data-confirm-entity="employee"
+                  data-confirm-name="<?= e($name ?: 'Employee #' . (int) $employee['EmployeeId']) ?>"
+                  data-confirm-message="Reassign this employee's customer and reporting relationships before deleting.">
                 <?= csrfField() ?>
                 <input type="hidden" name="employee_id" value="<?= (int) $employee['EmployeeId'] ?>">
                 <button type="submit" class="btn btn-danger"><?= ui_icon('trash', 16) ?> Delete</button>

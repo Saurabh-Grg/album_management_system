@@ -1,5 +1,7 @@
-
 <?php
+require_once __DIR__ . '/../includes/permissions.php';
+requirePermission('reports.view');
+
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/flash.php';
@@ -64,7 +66,7 @@ if (!is_string($sort) || !array_key_exists($sort, $allowedSorts)) {
 
 $sortColumn = $allowedSorts[$sort];
 
-$direction = strtolower($_GET['direction'] ?? 'asc');
+$direction = strtolower(requestString($_GET['direction'] ?? null) ?? 'asc');
 
 if (!is_string($direction) || !in_array($direction, ['asc', 'desc'], true)) {
     $direction = 'asc';

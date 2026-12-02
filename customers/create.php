@@ -8,7 +8,7 @@ require_once __DIR__ . '/../includes/errors.php';
 require_once __DIR__ . '/../includes/layouts/icons.php';
 require_once __DIR__ . '/helpers.php';
 
-requireLogin();
+requireRole('admin');
 $pdo = getPDO();
 $supportReps = $pdo->query(
     'SELECT EmployeeId, FirstName, LastName FROM employees ORDER BY LastName, FirstName'

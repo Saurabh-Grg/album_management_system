@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Chinook Management System
@@ -7,9 +6,9 @@
 
 require_once __DIR__ . '/../config/app.php';
 require_once __DIR__ . '/../includes/functions.php';
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/permissions.php';
 
-requireLogin();
+requirePermission('settings.view');
 
 $pageTitle = 'Settings';
 $breadcrumbs = [
@@ -35,20 +34,21 @@ require_once __DIR__ . '/../includes/layouts/navbar.php';
 
     <section class="settings-grid">
 
-        <a href="<?= e(url('settings/general.php')) ?>"
-           class="settings-card">
+        <?php if (hasRole('admin')): ?>
+            <a href="<?= e(url('settings/general.php')) ?>"
+               class="settings-card">
 
-            <div class="settings-card-icon settings-icon-general">
-                <span aria-hidden="true">⚙</span>
-            </div>
+                <div class="settings-card-icon settings-icon-general">
+                    <span aria-hidden="true">⚙</span>
+                </div>
 
-            <div class="settings-card-content">
-                <h2>General Settings</h2>
-                <p>Manage general application configuration and system information.</p>
-                <span class="settings-card-link">Open general settings →</span>
-            </div>
-
-        </a>
+                <div class="settings-card-content">
+                    <h2>General Settings</h2>
+                    <p>Manage general application configuration and system information.</p>
+                    <span class="settings-card-link">Open general settings →</span>
+                </div>
+            </a>
+        <?php endif; ?>
 
         <a href="<?= e(url('settings/profile.php')) ?>"
            class="settings-card">

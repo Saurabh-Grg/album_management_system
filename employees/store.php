@@ -7,7 +7,7 @@ require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../includes/flash.php';
 require_once __DIR__ . '/helpers.php';
 
-requireLogin();
+requireRole('admin');
 if (!isPostRequest()) {
     http_response_code(405);
     header('Allow: POST');

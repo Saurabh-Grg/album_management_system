@@ -62,8 +62,8 @@ if (!logsValidDate($dateTo)) {
 $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
 $page = ($page !== false && $page > 0) ? (int) $page : 1;
 
-$perPage = filter_var($_GET['per_page'] ?? 25, FILTER_VALIDATE_INT);
-$perPage = in_array($perPage, [10, 25, 50, 100], true) ? (int) $perPage : 25;
+$perPage = filter_var($_GET['per_page'] ?? 10, FILTER_VALIDATE_INT);
+$perPage = in_array($perPage, [10, 25, 50, 100], true) ? (int) $perPage : 10;
 
 $conditions = [];
 $params = [];
@@ -203,9 +203,10 @@ $userOptions = $pdo->query(
 )->fetchAll();
 
 $viewLog = null;
-if (isset($_GET['view']) && ctype_digit((string) $_GET['view']) && (int) $_GET['view'] > 0) {
+$viewId = requestString($_GET['view'] ?? null);
+if ($viewId !== null && ctype_digit($viewId) && (int) $viewId > 0) {
     $viewStatement = $pdo->prepare('SELECT * FROM activity_logs WHERE id = :id');
-    $viewStatement->execute(['id' => (int) $_GET['view']]);
+    $viewStatement->execute(['id' => (int) $viewId]);
     $viewLog = $viewStatement->fetch();
 }
 

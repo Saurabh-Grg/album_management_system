@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__ . '/../includes/permissions.php';
+requirePermission('albums.update');
+
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/validation.php';
@@ -19,7 +22,8 @@ $pdo = getPDO();
 
 // Retrieve submitted album information.
 $albumId = $_POST['album_id'] ?? '';
-$title = trim($_POST['title'] ?? '');
+$titleInput = requestString($_POST['title'] ?? null);
+$title = $titleInput ?? '';
 $artistId = $_POST['artist_id'] ?? '';
 $submittedTracks = $_POST['tracks'] ?? [];
 
@@ -46,13 +50,13 @@ if (!$existingAlbum) {
 
 $oldTitle = $existingAlbum['Title'];
 // Validate album title.
-if (!isRequired($title)) {
+if ($titleInput === null || !isRequired($title)) {
     $errors[] = 'Album title is required.';
 } elseif (!isWithinMaxLength($title, 95)) {
     $errors[] = 'Album title must not exceed 95 characters.';
 }
 
-// Validate artist ID.
+// The album stores its artist relationship as ArtistId, so require a real artist.
 if (!isPositiveInteger($artistId)) {
     $errors[] = 'Please select a valid artist.';
 } else {
@@ -72,8 +76,14 @@ if (!isPositiveInteger($artistId)) {
 // Validate submitted tracks.
 if (!is_array($submittedTracks) || count($submittedTracks) === 0) {
     $errors[] = 'No tracks were submitted.';
-} elseif (count($submittedTracks) > 50) {
-    $errors[] = 'An album cannot contain more than 50 submitted tracks.';
+    $submittedTracks = [];
+} else {
+    $submittedTracks = array_values($submittedTracks);
+
+    if (count($submittedTracks) > 50) {
+        $errors[] = 'An album cannot contain more than 50 submitted tracks.';
+        $submittedTracks = array_slice($submittedTracks, 0, 50);
+    }
 }
 
 // Retrieve valid genre and media type IDs.
@@ -95,92 +105,113 @@ $trackCheck->execute([
 ]);
 
 $existingTrackIds = $trackCheck->fetchAll(PDO::FETCH_COLUMN);
+$validTrackIds = array_fill_keys(array_map('intval', $existingTrackIds), true);
+$seenTrackIds = [];
+$normalisedTracks = [];
 
 // Validate each submitted track.
-if (is_array($submittedTracks)) {
+foreach ($submittedTracks as $index => $track) {
 
-    foreach ($submittedTracks as $index => $track) {
+    $trackNumber = $index + 1;
 
-        $trackNumber = $index + 1;
-
-        if (!is_array($track)) {
-            $errors[] = "Track {$trackNumber}: Invalid track information.";
-            continue;
-        }
-
-        $trackId = $track['track_id'] ?? '';
-        $trackName = trim($track['name'] ?? '');
-        $composer = trim($track['composer'] ?? '');
-        $genreId = $track['genre_id'] ?? '';
-        $mediaTypeId = $track['media_type_id'] ?? '';
-        $milliseconds = $track['milliseconds'] ?? '';
-        $bytes = $track['bytes'] ?? '';
-        $unitPrice = $track['unit_price'] ?? '';
-
-        // Verify that the track belongs to this album.
-        if (
-            !isPositiveInteger($trackId) ||
-            !in_array((int) $trackId, array_map('intval', $existingTrackIds), true)
-        ) {
-            $errors[] = "Track {$trackNumber}: Invalid track ID.";
-            continue;
-        }
-
-        // Validate track name.
-        if (!isRequired($trackName)) {
-            $errors[] = "Track {$trackNumber}: Track name is required.";
-        } elseif (!isWithinMaxLength($trackName, 123)) {
-            $errors[] = "Track {$trackNumber}: Track name must not exceed 123 characters.";
-        }
-
-        // Validate composer.
-        if (!isWithinMaxLength($composer, 188)) {
-            $errors[] = "Track {$trackNumber}: Composer must not exceed 188 characters.";
-        }
-
-        // Validate genre.
-        if ($genreId !== '' && !isValidSelection($genreId, $validGenreIds)) {
-            $errors[] = "Track {$trackNumber}: Please select a valid genre.";
-        }
-
-        // Validate media type.
-        if (!isValidSelection($mediaTypeId, $validMediaTypeIds)) {
-            $errors[] = "Track {$trackNumber}: Please select a valid media type.";
-        }
-
-        // Validate duration.
-        if (
-            !isPositiveInteger($milliseconds) ||
-            (float) $milliseconds > 2147483647
-        ) {
-            $errors[] = "Track {$trackNumber}: Enter a valid duration in milliseconds.";
-        }
-
-        // Validate file size. Zero is allowed.
-        if ($bytes !== '') {
-
-            $bytesString = (string) $bytes;
-
-            if (
-                !ctype_digit($bytesString) ||
-                filter_var($bytesString, FILTER_VALIDATE_INT) === false
-            ) {
-                $errors[] = "Track {$trackNumber}: Enter a valid file size in bytes.";
-            }
-        }
-
-        // Validate unit price.
-        if (!isValidPrice($unitPrice)) {
-            $errors[] = "Track {$trackNumber}: Enter a valid price between £0.00 and £9.99.";
-        }
+    if (!is_array($track)) {
+        $errors[] = "Track {$trackNumber}: Invalid track information.";
+        continue;
     }
+
+    $trackId = requestString($track['track_id'] ?? null);
+    $trackName = requestString($track['name'] ?? '');
+    $composer = requestString($track['composer'] ?? '');
+    $genreId = requestString($track['genre_id'] ?? '');
+    $mediaTypeId = requestString($track['media_type_id'] ?? '');
+    $milliseconds = requestString($track['milliseconds'] ?? '');
+    $bytes = requestString($track['bytes'] ?? '');
+    $unitPrice = requestString($track['unit_price'] ?? '');
+
+    // Restrict updates to unique tracks already associated with this album.
+    if (!isPositiveInteger($trackId) || !isset($validTrackIds[(int) $trackId])) {
+        $errors[] = "Track {$trackNumber}: Invalid track ID.";
+        continue;
+    }
+
+    $trackId = (int) $trackId;
+    if (isset($seenTrackIds[$trackId])) {
+        $errors[] = "Track {$trackNumber}: A track may only be submitted once.";
+        continue;
+    }
+    $seenTrackIds[$trackId] = true;
+
+    // Validate track name.
+    if ($trackName === null || !isRequired($trackName)) {
+        $errors[] = "Track {$trackNumber}: Track name is required.";
+    } elseif (!isWithinMaxLength($trackName, 123)) {
+        $errors[] = "Track {$trackNumber}: Track name must not exceed 123 characters.";
+    }
+
+    // Validate composer.
+    if ($composer === null) {
+        $errors[] = "Track {$trackNumber}: Composer contains invalid data.";
+    } elseif (!isWithinMaxLength($composer, 188)) {
+        $errors[] = "Track {$trackNumber}: Composer must not exceed 188 characters.";
+    }
+
+    // A blank genre is permitted; a selected genre must exist.
+    if (
+        $genreId === null ||
+        ($genreId !== '' && !isValidSelection($genreId, $validGenreIds))
+    ) {
+        $errors[] = "Track {$trackNumber}: Please select a valid genre.";
+    }
+
+    // Validate media type.
+    if ($mediaTypeId === null || !isValidSelection($mediaTypeId, $validMediaTypeIds)) {
+        $errors[] = "Track {$trackNumber}: Please select a valid media type.";
+    }
+
+    // Validate duration.
+    if (
+        $milliseconds === null ||
+        !isPositiveInteger($milliseconds) ||
+        (float) $milliseconds > 2147483647
+    ) {
+        $errors[] = "Track {$trackNumber}: Enter a valid duration in milliseconds.";
+    }
+
+    // File size is optional, but malformed non-string input is rejected.
+    if ($bytes === null) {
+        $errors[] = "Track {$trackNumber}: Enter a valid file size in bytes.";
+    } elseif (
+        $bytes !== '' &&
+        (
+            !ctype_digit($bytes) ||
+            filter_var($bytes, FILTER_VALIDATE_INT) === false
+        )
+    ) {
+        $errors[] = "Track {$trackNumber}: Enter a valid file size in bytes.";
+    }
+
+    // Validate unit price.
+    if (!isValidPrice($unitPrice)) {
+        $errors[] = "Track {$trackNumber}: Enter a valid price between £0.00 and £9.99.";
+    }
+
+    $normalisedTracks[] = [
+        'track_id' => $trackId,
+        'name' => $trackName ?? '',
+        'composer' => $composer ?? '',
+        'genre_id' => $genreId === '' ? null : $genreId,
+        'media_type_id' => $mediaTypeId ?? '',
+        'milliseconds' => $milliseconds ?? '',
+        'bytes' => $bytes === '' ? null : $bytes,
+        'unit_price' => $unitPrice ?? ''
+    ];
 }
 
 // Submitted values to refill the edit form with (only used on failure).
 $oldInput = [
     'title'     => $title,
     'artist_id' => is_scalar($artistId) ? (string) $artistId : '',
-    'tracks'    => flash_clean_tracks($submittedTracks, [
+    'tracks'    => flash_clean_tracks($_POST['tracks'] ?? [], [
         'track_id',
         'name',
         'composer',
@@ -236,45 +267,32 @@ try {
            AND AlbumId = :album_id'
     );
 
-    foreach ($submittedTracks as $track) {
-
+    foreach ($normalisedTracks as $track) {
         $trackUpdate->execute([
-
-            'name' => trim($track['name']),
-            'composer' => trim($track['composer']) !== ''
-                ? trim($track['composer'])
-                : null,
-
-            'genre_id' => $track['genre_id'] !== ''
-                ? $track['genre_id']
-                : null,
-
+            'name' => $track['name'],
+            'composer' => $track['composer'] !== '' ? $track['composer'] : null,
+            'genre_id' => $track['genre_id'],
             'media_type_id' => $track['media_type_id'],
             'milliseconds' => $track['milliseconds'],
-
-            'bytes' => $track['bytes'] !== ''
-                ? $track['bytes']
-                : null,
-
+            'bytes' => $track['bytes'],
             'unit_price' => $track['unit_price'],
             'track_id' => $track['track_id'],
             'album_id' => $albumId
-
         ]);
     }
 
     // Commit all changes.
-$pdo->commit();
+    $pdo->commit();
 
-// Record album update.
-logActivity(
-    'update',
-    'Updated album: ' . $oldTitle . ' to ' . $title . ' (ID: ' . $albumId . ')',
-    'album',
-    $albumId
-);
+    // Record album update.
+    logActivity(
+        'update',
+        'Updated album: ' . $oldTitle . ' to ' . $title . ' (ID: ' . $albumId . ')',
+        'album',
+        $albumId
+    );
 
-flash_add('success', 'Album "' . $title . '" was updated successfully.');
+    flash_add('success', 'Album "' . $title . '" was updated successfully.');
 
     // Redirect to the updated album details.
     redirect('albums/view.php?id=' . $albumId);

@@ -53,3 +53,47 @@ if (!function_exists('render_error_page')) {
         exit;
     }
 }
+
+if (!function_exists('render_access_denied_page')) {
+
+    function render_access_denied_page(): void
+    {
+        http_response_code(403);
+
+        $pageTitle = 'Access restricted';
+        $breadcrumbs = [['label' => $pageTitle]];
+
+        require __DIR__ . '/layouts/header.php';
+        require __DIR__ . '/layouts/sidebar.php';
+        require __DIR__ . '/layouts/navbar.php';
+        ?>
+
+        <main class="main-content" id="main-content">
+
+            <?php require __DIR__ . '/layouts/breadcrumbs.php'; ?>
+
+            <section class="access-denied-card card" aria-labelledby="access-denied-title">
+                <span class="access-denied-icon" aria-hidden="true">
+                    <?= ui_icon('users', 30) ?>
+                </span>
+
+                <p class="access-denied-code">403 &middot; Permission required</p>
+                <h1 id="access-denied-title">You can't access this page</h1>
+                <p class="access-denied-message">
+                    Your account does not have permission to view this area.
+                    If you believe you should have access, please contact an administrator.
+                </p>
+
+                <a href="<?= e(url('dashboard/index.php')) ?>" class="btn">
+                    <?= ui_icon('dashboard', 17) ?>
+                    Return to Dashboard
+                </a>
+            </section>
+
+        </main>
+
+        <?php
+        require __DIR__ . '/layouts/footer.php';
+        exit;
+    }
+}

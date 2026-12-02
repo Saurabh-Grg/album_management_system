@@ -215,6 +215,46 @@ img { max-width: 100%; }
     font-weight: 800;
 }
 
+.access-denied-card {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    max-width: 720px;
+    margin: clamp(24px, 7vh, 64px) auto;
+    padding: clamp(28px, 6vw, 56px);
+    text-align: center;
+}
+
+.access-denied-icon {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    place-items: center;
+    border-radius: 20px;
+    background: var(--warning-bg);
+    color: var(--warning-text);
+}
+
+.access-denied-code {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.access-denied-card h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.access-denied-message {
+    max-width: 480px;
+    margin: 0 0 8px;
+    color: var(--muted);
+}
+
 tbody tr { transition: background-color 0.12s ease; }
 tbody tr:hover { background: var(--surface-hover); }
 
